@@ -1,0 +1,2046 @@
+<Window x:Class="ImageSimulator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ImageSimulator"
+        Title="Image Simulator"
+        Height="800" Width="1240"
+        MinHeight="640" MinWidth="1000"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="#0D1117"
+        Foreground="#E6EDF3"
+        FontFamily="Segoe UI"
+        ResizeMode="CanResizeWithGrip"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome ResizeBorderThickness="5" CaptionHeight="0"
+                      GlassFrameThickness="0" NonClientFrameEdges="None"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+
+        <!-- ══ BRUSHES ══════════════════════════════════════════════════ -->
+        <SolidColorBrush x:Key="Bg"      Color="#0D1117"/>
+        <SolidColorBrush x:Key="Surf1"   Color="#161B22"/>
+        <SolidColorBrush x:Key="Surf2"   Color="#21262D"/>
+        <SolidColorBrush x:Key="Surf3"   Color="#2D333B"/>
+        <SolidColorBrush x:Key="Bdr"     Color="#30363D"/>
+        <SolidColorBrush x:Key="Accent"  Color="#238BE6"/>
+        <SolidColorBrush x:Key="Green"   Color="#2EA043"/>
+        <SolidColorBrush x:Key="Amber"   Color="#D29922"/>
+        <SolidColorBrush x:Key="Red"     Color="#DA3633"/>
+        <SolidColorBrush x:Key="Purple"  Color="#A855F7"/>
+        <SolidColorBrush x:Key="TxtPri"  Color="#E6EDF3"/>
+        <SolidColorBrush x:Key="TxtSec"  Color="#8B949E"/>
+        <SolidColorBrush x:Key="TxtDim"  Color="#444C56"/>
+
+        <!-- ══ ICON RAIL TAB BUTTON ══════════════════════════════════════ -->
+        <Style x:Key="TabRailBtn" TargetType="RadioButton">
+            <Setter Property="GroupName"    Value="MainTabs"/>
+            <Setter Property="Width"        Value="56"/>
+            <Setter Property="Height"       Value="56"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="Focusable"    Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="3,0,0,0">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock x:Name="ico"
+                                           Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                           FontSize="18" HorizontalAlignment="Center"
+                                           Foreground="#525B67" Margin="0,0,0,3"/>
+                                <TextBlock x:Name="lbl"
+                                           Text="{TemplateBinding Content}"
+                                           FontSize="8" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="#525B67" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd"  Property="BorderBrush"  Value="#238BE6"/>
+                                <Setter TargetName="bd"  Property="Background"   Value="#1C2128"/>
+                                <Setter TargetName="ico" Property="Foreground"   Value="#58A6FF"/>
+                                <Setter TargetName="lbl" Property="Foreground"   Value="#58A6FF"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd"  Property="Background"   Value="#21262D"/>
+                                <Setter TargetName="ico" Property="Foreground"   Value="#CDD9E5"/>
+                                <Setter TargetName="lbl" Property="Foreground"   Value="#CDD9E5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ WINDOW CONTROL BUTTONS ════════════════════════════════════ -->
+        <Style x:Key="WinBtn" TargetType="Button">
+            <Setter Property="Width" Value="46"/> <Setter Property="Height" Value="46"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/> <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#21262D"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WinClose" TargetType="Button" BasedOn="{StaticResource WinBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#DA3633"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ ACTION BUTTONS ════════════════════════════════════════════ -->
+        <Style x:Key="ABtn" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed"  Value="True">  <Setter TargetName="bd" Property="Opacity" Value="0.75"/></Trigger>
+                            <Trigger Property="IsEnabled"  Value="False"> <Setter TargetName="bd" Property="Opacity" Value="0.30"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"> <Setter TargetName="bd" Property="Opacity" Value="0.88"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BtnB"  TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#238BE6"/> <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style x:Key="BtnG"  TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#238E45"/> <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style x:Key="BtnA"  TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#9E6A03"/> <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style x:Key="BtnR"  TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#B91C1C"/> <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style x:Key="BtnD"  TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#21262D"/> <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+        </Style>
+        <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="Background" Value="#21262D"/> <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Height" Value="24"/> <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+        </Style>
+
+        <!-- ══ TEXTBOX ═══════════════════════════════════════════════════ -->
+        <Style x:Key="Txt" TargetType="TextBox">
+            <Setter Property="Background"              Value="#161B22"/>
+            <Setter Property="Foreground"              Value="#E6EDF3"/>
+            <Setter Property="CaretBrush"              Value="#238BE6"/>
+            <Setter Property="BorderBrush"             Value="#30363D"/>
+            <Setter Property="BorderThickness"         Value="1"/>
+            <Setter Property="Padding"                 Value="10,0"/>
+            <Setter Property="Height"                  Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize"                Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused"    Value="True">  <Setter TargetName="bd" Property="BorderBrush" Value="#238BE6"/></Trigger>
+                            <Trigger Property="IsMouseOver"  Value="True">  <Setter TargetName="bd" Property="BorderBrush" Value="#444C56"/></Trigger>
+                            <Trigger Property="IsEnabled"    Value="False"> <Setter TargetName="bd" Property="Opacity"     Value="0.50"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Multiline TextBox -->
+        <Style x:Key="TxtML" TargetType="TextBox" BasedOn="{StaticResource Txt}">
+            <Setter Property="Height"             Value="Auto"/>
+            <Setter Property="MinHeight"          Value="60"/>
+            <Setter Property="TextWrapping"       Value="Wrap"/>
+            <Setter Property="AcceptsReturn"      Value="True"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="Padding"            Value="10,8"/>
+        </Style>
+
+        <!-- ReadOnly result box -->
+        <Style x:Key="TxtRO" TargetType="TextBox" BasedOn="{StaticResource Txt}">
+            <Setter Property="IsReadOnly"  Value="True"/>
+            <Setter Property="Background"  Value="#0D1117"/>
+            <Setter Property="Foreground"  Value="#58A6FF"/>
+            <Setter Property="FontFamily"  Value="Consolas"/>
+            <Setter Property="FontSize"    Value="11.5"/>
+        </Style>
+
+        <!-- ══ COMBOBOX ══════════════════════════════════════════════════ -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="Padding"    Value="12,7"/>
+            <Setter Property="FontSize"   Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#30363D"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1C2843"/>
+                                <Setter Property="Foreground" Value="#58A6FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background"              Value="#161B22"/>
+            <Setter Property="Foreground"              Value="#E6EDF3"/>
+            <Setter Property="BorderBrush"             Value="#30363D"/>
+            <Setter Property="BorderThickness"         Value="1"/>
+            <Setter Property="Height"                  Value="32"/>
+            <Setter Property="Padding"                 Value="10,0"/>
+            <Setter Property="FontSize"                Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="5"/>
+                            <ContentPresenter x:Name="PART_ContentSite"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="10,0,28,0" VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                            <TextBlock Text="▾" Foreground="#8B949E" FontSize="11"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Margin="0,0,9,0" IsHitTestVisible="False"/>
+                            <ToggleButton x:Name="PART_ToggleButton"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Background="Transparent" BorderThickness="0"
+                                          Focusable="False" Cursor="Hand"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Opacity="0"/>
+                            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False"
+                                   PopupAnimation="Fade" Placement="Bottom">
+                                <Border Background="#21262D" BorderBrush="#30363D" BorderThickness="1"
+                                        CornerRadius="5" Margin="0,2,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"    Value="True"> <Setter TargetName="bd" Property="BorderBrush" Value="#444C56"/></Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True"> <Setter TargetName="bd" Property="BorderBrush" Value="#238BE6"/></Trigger>
+                            <Trigger Property="IsEnabled"      Value="False"><Setter TargetName="bd" Property="Opacity"     Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ SLIDER ════════════════════════════════════════════════════ -->
+        <Style TargetType="Slider">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="#238BE6" Height="4" CornerRadius="2"/>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="#30363D" Height="4" CornerRadius="2"/>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Width="15" Height="15" Fill="#238BE6" Stroke="#1A6CC0" StrokeThickness="1"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ PROGRESSBAR ═══════════════════════════════════════════════ -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border Background="#21262D" CornerRadius="3" Height="6">
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                    CornerRadius="3" Background="#238BE6"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ CHECKBOX ══════════════════════════════════════════════════ -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#8B949E"/>
+            <Setter Property="FontSize"   Value="12"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                                    BorderBrush="#444C56" BorderThickness="1"
+                                    Background="#21262D" Margin="0,0,7,0">
+                                <TextBlock x:Name="Chk" Text="✓" FontSize="10" FontWeight="Bold"
+                                           Foreground="White" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background"  Value="#238BE6"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#238BE6"/>
+                                <Setter TargetName="Chk" Property="Visibility"  Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#238BE6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ CARDS ═════════════════════════════════════════════════════ -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background"      Value="#161B22"/>
+            <Setter Property="BorderBrush"     Value="#30363D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="12"/>
+            <Setter Property="Margin"          Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background"      Value="#161B22"/>
+            <Setter Property="BorderBrush"     Value="#30363D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="14,12"/>
+            <Setter Property="Margin"          Value="4"/>
+        </Style>
+
+        <!-- ══ LABELS ════════════════════════════════════════════════════ -->
+        <Style x:Key="FL" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#8B949E"/>
+            <Setter Property="FontSize"   Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin"     Value="0,0,0,5"/>
+        </Style>
+        <Style x:Key="SL" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#58A6FF"/>
+            <Setter Property="FontSize"   Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin"     Value="0,12,0,8"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+        </Style>
+
+        <!-- ══ LOG ITEM ══════════════════════════════════════════════════ -->
+        <Style x:Key="LogItem" TargetType="ListBoxItem">
+            <Setter Property="Padding"     Value="12,3"/>
+            <Setter Property="Background"  Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1C2128"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ CAMERA LIST ITEM ══════════════════════════════════════════ -->
+        <DataTemplate x:Key="CamItemTemplate" DataType="{x:Type local:CameraProfile}">
+            <Border Background="#1C2128" CornerRadius="6" Padding="10,8" Margin="0,0,0,6"
+                    BorderBrush="#30363D" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                      Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold"
+                                       Foreground="#CDD9E5" FontSize="13"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding FilePrefix, StringFormat=' [{0}]'}"
+                                       Foreground="#58A6FF" FontSize="11" FontFamily="Consolas"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <Button Tag="{Binding}" Content="✕" Click="BtnRemoveCam_Click"
+                                HorizontalAlignment="Right" Width="22" Height="22"
+                                Background="#B91C1C" Foreground="White" FontSize="10"
+                                FontWeight="Bold" BorderThickness="0" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                            CornerRadius="4" Padding="0">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="#DA3633"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding OutputDirectory}"
+                               Foreground="#8B949E" FontSize="11" FontFamily="Consolas"
+                               TextTrimming="CharacterEllipsis" Margin="24,4,0,0"
+                               ToolTip="{Binding OutputDirectory}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- ══ PROFILE LIST ITEM ═════════════════════════════════════════ -->
+        <Style x:Key="ProfileItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground"  Value="#CDD9E5"/>
+            <Setter Property="FontFamily"  Value="Consolas"/>
+            <Setter Property="FontSize"    Value="12"/>
+            <Setter Property="Padding"     Value="10,7"/>
+            <Setter Property="Background"  Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#21262D"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1C2843"/>
+                                <Setter Property="Foreground" Value="#58A6FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ═══════════════════════════ LAYOUT ROOT ═════════════════════════════ -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- ══ TITLE BAR ════════════════════════════════════════════════ -->
+        <Border Grid.Row="0" Background="#161B22"
+                BorderBrush="#30363D" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
+                    <TextBlock Text="⚡" FontSize="17" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Image Simulator" FontSize="14" FontWeight="SemiBold"
+                               Foreground="#E6EDF3" VerticalAlignment="Center"/>
+                    <Border Background="#1C2843" CornerRadius="4" Padding="7,2" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="AJH" FontSize="9" FontWeight="Bold"
+                                   Foreground="#58A6FF" FontFamily="Consolas"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Content="─" Style="{StaticResource WinBtn}" Click="BtnMin_Click"/>
+                    <Button Content="□" Style="{StaticResource WinBtn}" Click="BtnMax_Click"/>
+                    <Button Content="✕" Style="{StaticResource WinClose}" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══ BODY ══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="56"/>       <!-- icon rail -->
+                <ColumnDefinition Width="276" MinWidth="220" MaxWidth="420"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ── ICON RAIL ─────────────────────────────────────────── -->
+            <Border Grid.Column="0" Background="#161B22"
+                    BorderBrush="#30363D" BorderThickness="0,0,1,0">
+                <StackPanel VerticalAlignment="Top" Margin="0,8,0,0">
+                    <RadioButton x:Name="TabBtn1" Style="{StaticResource TabRailBtn}"
+                                 Tag="📂" Content="SRC"
+                                 IsChecked="True" Checked="TabBtn_Checked"
+                                 ToolTip="소스 &amp; 경로"/>
+                    <RadioButton x:Name="TabBtn2" Style="{StaticResource TabRailBtn}"
+                                 Tag="⚡" Content="GEN"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="생성 제어"/>
+                    <RadioButton x:Name="TabBtn3" Style="{StaticResource TabRailBtn}"
+                                 Tag="📷" Content="CAM"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="멀티 카메라"/>
+                    <RadioButton x:Name="TabBtn4" Style="{StaticResource TabRailBtn}"
+                                 Tag="#" Content="ID"
+                                 Checked="TabBtn_Checked"
+                                 FontFamily="Consolas"
+                                 ToolTip="CELLID / PLC 변환"/>
+                    <RadioButton x:Name="TabBtn5" Style="{StaticResource TabRailBtn}"
+                                 Tag="⏱" Content="SCH"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="스케줄 &amp; 프로파일"/>
+                    <RadioButton x:Name="TabBtn6" Style="{StaticResource TabRailBtn}"
+                                 Tag="📊" Content="CSV"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="CSV 리플레이"/>
+                    <RadioButton x:Name="TabBtn7" Style="{StaticResource TabRailBtn}"
+                                 Tag="🔀" Content="MRG"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="이미지 + PLC 데이터 머지"/>
+                    <RadioButton x:Name="TabBtn8" Style="{StaticResource TabRailBtn}"
+                                 Tag="🏭" Content="PLC"
+                                 Checked="TabBtn_Checked"
+                                 ToolTip="PLC 시뮬레이터 — CellID 독립 출력"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ── TAB CONTENT + CONTROL BAR ────────────────────────── -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Tab header -->
+                <Border Grid.Row="0" Background="#0D1117">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="38"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Tab title -->
+                        <Border Grid.Row="0" Background="#161B22"
+                                BorderBrush="#30363D" BorderThickness="0,0,0,1" Padding="14,0">
+                            <TextBlock x:Name="TabHeaderText" Text="소스 / 경로"
+                                       FontSize="12" FontWeight="SemiBold"
+                                       Foreground="#8B949E" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Scrollable tab content -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="12,8,8,12">
+                            <Grid>
+                                <!-- ════ TAB 1: 소스/경로 ════ -->
+                                <StackPanel x:Name="Tab1" Visibility="Visible">
+
+                                    <TextBlock Text="소스 이미지" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="소스 파일" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtSourceFile" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="파일을 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnBrowseSource_Click"/>
+                                            </Grid>
+                                            <Border x:Name="ThumbBorder" Visibility="Collapsed"
+                                                    Margin="0,10,0,0" Background="#21262D"
+                                                    CornerRadius="6" Height="80">
+                                                <Image x:Name="ImgPreview" Stretch="Uniform" Margin="4"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="출력 경로" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="주 출력 디렉토리" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="44"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtOutputDir" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="폴더를 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnBrowseOutput_Click"/>
+                                                <Button Grid.Column="4" Content="열기"
+                                                        Style="{StaticResource BtnD}"
+                                                        Click="BtnOpenOutput_Click"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="파일 명명 규칙" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="파일 접두사" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtPrefix" Style="{StaticResource Txt}"
+                                                             ToolTip="비워두면 접두사 없음  예) cam1_"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="확장자" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbExt" SelectedIndex="0">
+                                                        <ComboBoxItem>jpg</ComboBoxItem>
+                                                        <ComboBoxItem>jpeg</ComboBoxItem>
+                                                        <ComboBoxItem>png</ComboBoxItem>
+                                                        <ComboBoxItem>bmp</ComboBoxItem>
+                                                        <ComboBoxItem>tiff</ComboBoxItem>
+                                                        <ComboBoxItem>webp</ComboBoxItem>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="시작 번호" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtStartIdx" Style="{StaticResource Txt}" Text="1"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="자릿수 패딩" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbPad" SelectedIndex="3">
+                                                        <ComboBoxItem Tag="4">0001</ComboBoxItem>
+                                                        <ComboBoxItem Tag="5">00001</ComboBoxItem>
+                                                        <ComboBoxItem Tag="6">000001</ComboBoxItem>
+                                                        <ComboBoxItem Tag="7">0000001</ComboBoxItem>
+                                                        <ComboBoxItem Tag="8">00000001</ComboBoxItem>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="최대 파일 수  (0=무한)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtMaxFiles" Style="{StaticResource Txt}" Text="0"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,16,0,0">
+                                                    <CheckBox x:Name="ChkOverwrite" Content="파일 덮어쓰기" IsChecked="True"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                </StackPanel><!-- /Tab1 -->
+
+                                <!-- ════ TAB 2: 생성 제어 ════ -->
+                                <StackPanel x:Name="Tab2" Visibility="Collapsed">
+
+                                    <TextBlock Text="생성 설정" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,4">
+                                                <TextBlock Text="배치 크기" Style="{StaticResource FL}" Margin="0"/>
+                                                <TextBlock x:Name="LblBatch" Text="3"
+                                                           Foreground="#58A6FF" FontWeight="Bold"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Slider x:Name="SldrBatch" Minimum="1" Maximum="50" Value="3"
+                                                    SmallChange="1" LargeChange="5"
+                                                    IsSnapToTickEnabled="True"
+                                                    Margin="0,4,0,14"
+                                                    ValueChanged="SldrBatch_Changed"/>
+
+                                            <Grid Margin="0,0,0,4">
+                                                <TextBlock Text="인터벌" Style="{StaticResource FL}" Margin="0"/>
+                                                <TextBlock x:Name="LblInterval" Text="2.0초"
+                                                           Foreground="#58A6FF" FontWeight="Bold"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Slider x:Name="SldrInterval" Minimum="50" Maximum="30000" Value="2000"
+                                                    SmallChange="50" LargeChange="500"
+                                                    Margin="0,4,0,10"
+                                                    ValueChanged="SldrInterval_Changed"/>
+
+                                            <TextBlock Text="빠른 설정" Style="{StaticResource FL}" Margin="0,4,0,6"/>
+                                            <WrapPanel>
+                                                <Button Content="50ms"  Style="{StaticResource BtnSm}" Tag="50"    Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="100ms" Style="{StaticResource BtnSm}" Tag="100"   Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="200ms" Style="{StaticResource BtnSm}" Tag="200"   Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="500ms" Style="{StaticResource BtnSm}" Tag="500"   Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="1초"   Style="{StaticResource BtnSm}" Tag="1000"  Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="2초"   Style="{StaticResource BtnSm}" Tag="2000"  Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="5초"   Style="{StaticResource BtnSm}" Tag="5000"  Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="10초"  Style="{StaticResource BtnSm}" Tag="10000" Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                                <Button Content="30초"  Style="{StaticResource BtnSm}" Tag="30000" Margin="0,0,4,4" Click="BtnPreset_Click"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="에러 주입 (Error Injection)" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,4">
+                                                <TextBlock Style="{StaticResource FL}" Margin="0">
+                                                    <Run Text="프레임 스킵율  "/>
+                                                    <Run Text="(0% = 비활성화)" Foreground="#444C56"/>
+                                                </TextBlock>
+                                                <TextBlock x:Name="LblError" Text="0.0 %"
+                                                           Foreground="#D29922" FontWeight="Bold"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Slider x:Name="SldrError" Minimum="0" Maximum="30" Value="0"
+                                                    SmallChange="0.5" LargeChange="5"
+                                                    Margin="0,4,0,0"
+                                                    ValueChanged="SldrError_Changed"/>
+                                            <TextBlock Margin="0,8,0,0" FontSize="10" Foreground="#444C56"
+                                                       Text="PLC 통신 실패, 센서 오류 등을 시뮬레이션합니다."/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="자동 정리 (Auto Cleanup)" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <CheckBox x:Name="ChkCleanup" Content="자동 파일 정리 활성화"
+                                                      Margin="0,0,0,10" Checked="ChkCleanup_Changed"
+                                                      Unchecked="ChkCleanup_Changed"/>
+                                            <Grid x:Name="CleanupPanel" IsEnabled="False">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="최근 N개 유지" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtCleanupKeep" Style="{StaticResource Txt}" Text="500"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="개" Foreground="#8B949E"
+                                                           FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                            </Grid>
+                                            <TextBlock Margin="0,8,0,0" FontSize="10" Foreground="#444C56"
+                                                       Text="디스크 공간 보호를 위해 오래된 파일을 자동 삭제합니다."/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="디스크 감시" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="여유 공간 경고 임계값" Style="{StaticResource FL}"/>
+                                                <TextBox x:Name="TxtDiskWarn" Style="{StaticResource Txt}" Text="500"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="MB" Foreground="#8B949E"
+                                                       FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                        </Grid>
+                                    </Border>
+
+                                </StackPanel><!-- /Tab2 -->
+
+                                <!-- ════ TAB 3: 멀티 카메라 ════ -->
+                                <StackPanel x:Name="Tab3" Visibility="Collapsed">
+
+                                    <TextBlock Text="카메라 추가" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="카메라 이름" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtCamName" Style="{StaticResource Txt}" Text="CAM2"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="접두사" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtCamPrefix" Style="{StaticResource Txt}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock Text="출력 경로" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtCamDir" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="폴더를 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnBrowseCamDir_Click"/>
+                                            </Grid>
+                                            <Button Content="+ 카메라 추가"
+                                                    Style="{StaticResource BtnG}"
+                                                    Margin="0,10,0,0" Click="BtnAddCam_Click"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Style="{StaticResource SL}">
+                                        <Run Text="추가 카메라 목록  "/>
+                                        <Run x:Name="CamCountRun" Text="(0개)" Foreground="#8B949E"/>
+                                    </TextBlock>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <ListBox x:Name="LstCameras"
+                                                     Background="Transparent" BorderThickness="0"
+                                                     ItemTemplate="{StaticResource CamItemTemplate}"
+                                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                     MinHeight="60"/>
+                                            <TextBlock x:Name="TxtNoCams" Text="추가된 카메라가 없습니다."
+                                                       Foreground="#444C56" FontSize="12"
+                                                       HorizontalAlignment="Center" Margin="0,8"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="12,10">
+                                        <TextBlock FontSize="11" Foreground="#8B949E" TextWrapping="Wrap">
+                                            <Run FontWeight="Bold" Foreground="#58A6FF">멀티 카메라 동작:</Run>
+                                            <Run Text=" 주 출력(TAB1)과 동시에 모든 활성 카메라에 동일한 파일을 출력합니다. 각 카메라는 독립된 디렉토리와 접두사를 사용합니다."/>
+                                        </TextBlock>
+                                    </Border>
+
+                                </StackPanel><!-- /Tab3 -->
+
+                                <!-- ════ TAB 4: CELLID 변환 ════ -->
+                                <StackPanel x:Name="Tab4" Visibility="Collapsed">
+
+                                    <TextBlock Text="ASCII → HEX 변환" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="CELLID 입력 (ASCII)" Style="{StaticResource FL}"/>
+                                            <TextBox x:Name="TxtCellAscii" Style="{StaticResource Txt}"
+                                                     FontFamily="Consolas" FontSize="13"
+                                                     ToolTip="예) KOR2025031500001"/>
+                                            <TextBlock Text="유효성 검사" Style="{StaticResource FL}" Margin="0,10,0,5"/>
+                                            <Border Background="#0D1117" CornerRadius="5" Padding="10,7">
+                                                <TextBlock x:Name="TxtValidation" Text="—"
+                                                           Foreground="#8B949E" FontFamily="Consolas" FontSize="11"/>
+                                            </Border>
+                                            <Button Content="변환  →" Style="{StaticResource BtnB}"
+                                                    Margin="0,10,0,10" Click="BtnAsciiToHex_Click"/>
+
+                                            <TextBlock Text="HEX 바이트" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtHexResult" Style="{StaticResource TxtRO}" Text=""/>
+                                                <Button Grid.Column="2" Content="복사" Style="{StaticResource BtnSm}"
+                                                        VerticalAlignment="Center" Click="BtnCopyHex_Click"/>
+                                            </Grid>
+
+                                            <TextBlock Text="PLC 16-bit 워드" Style="{StaticResource FL}"/>
+                                            <Border Background="#0D1117" CornerRadius="5" Padding="10,8" Margin="0,0,0,8">
+                                                <TextBox x:Name="TxtPlcWords" Background="Transparent"
+                                                         BorderThickness="0" Foreground="#3FB950"
+                                                         FontFamily="Consolas" FontSize="11"
+                                                         IsReadOnly="True" TextWrapping="Wrap"
+                                                         Text=""/>
+                                            </Border>
+
+                                            <TextBlock Text="Siemens DB 레지스터" Style="{StaticResource FL}"/>
+                                            <Border Background="#0D1117" CornerRadius="5" Padding="10,8">
+                                                <TextBox x:Name="TxtSiemensDb" Background="Transparent"
+                                                         BorderThickness="0" Foreground="#D29922"
+                                                         FontFamily="Consolas" FontSize="11"
+                                                         IsReadOnly="True" TextWrapping="Wrap" Text=""/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="HEX → ASCII 변환" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="HEX 입력 (공백/구분자 자동 처리)" Style="{StaticResource FL}"/>
+                                            <TextBox x:Name="TxtHexInput" Style="{StaticResource Txt}"
+                                                     FontFamily="Consolas" FontSize="12"
+                                                     ToolTip="예) 4B 4F 52 32 30 32 35  또는  4B4F523230323530"/>
+                                            <Button Content="←  변환" Style="{StaticResource BtnB}"
+                                                    Margin="0,10,0,10" Click="BtnHexToAscii_Click"/>
+                                            <TextBlock Text="ASCII 결과" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtAsciiResult" Style="{StaticResource TxtRO}" Text=""/>
+                                                <Button Grid.Column="2" Content="복사" Style="{StaticResource BtnSm}"
+                                                        VerticalAlignment="Center" Click="BtnCopyAscii_Click"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="12,8">
+                                        <StackPanel>
+                                            <CheckBox x:Name="ChkBigEndian" Content="Big Endian  (Siemens S7 기본값)"
+                                                      IsChecked="True" Foreground="#8B949E"/>
+                                            <StackPanel Margin="0,8,0,0">
+                                                <TextBlock Text="DB 번호" Style="{StaticResource FL}"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="TxtDbNumber" Style="{StaticResource Txt}" Text="1"/>
+                                                    <TextBlock Grid.Column="2" Text="(Siemens DB 레지스터 표시용)"
+                                                               Foreground="#444C56" FontSize="11"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                </StackPanel><!-- /Tab4 -->
+
+                                <!-- ════ TAB 5: 스케줄 / 프로파일 ════ -->
+                                <StackPanel x:Name="Tab5" Visibility="Collapsed">
+
+                                    <TextBlock Text="예약 시작" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <CheckBox x:Name="ChkDelay" Content="지연 시작 활성화"
+                                                      Margin="0,0,0,10" Checked="ChkDelay_Changed"
+                                                      Unchecked="ChkDelay_Changed"/>
+                                            <Grid x:Name="DelayPanel" IsEnabled="False">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="시작 전 대기 시간" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtDelaySec" Style="{StaticResource Txt}" Text="10"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="초" Foreground="#8B949E"
+                                                           FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="자동 종료" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <CheckBox x:Name="ChkAutoStop" Content="시간 기반 자동 종료"
+                                                      Margin="0,0,0,10" Checked="ChkAutoStop_Changed"
+                                                      Unchecked="ChkAutoStop_Changed"/>
+                                            <Grid x:Name="AutoStopPanel" IsEnabled="False">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="실행 후 종료까지" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtAutoStopMin" Style="{StaticResource Txt}" Text="60"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="분" Foreground="#8B949E"
+                                                           FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="설정 프로파일" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="프로파일 이름" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtProfileName" Style="{StaticResource Txt}"
+                                                         Text="" ToolTip="저장할 프로파일 이름을 입력하세요"/>
+                                                <Button Grid.Column="2" Content="저장"
+                                                        Style="{StaticResource BtnG}"
+                                                        Click="BtnSaveProfile_Click"/>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,8">
+                                                <TextBlock Text="저장된 프로파일" Style="{StaticResource FL}" Margin="0"/>
+                                                <Button Content="새로고침" Style="{StaticResource BtnSm}"
+                                                        HorizontalAlignment="Right"
+                                                        Click="BtnRefreshProfiles_Click"/>
+                                            </Grid>
+                                            <Border Background="#0D1117" CornerRadius="5" Margin="0,0,0,8">
+                                                <ListBox x:Name="LstProfiles" Background="Transparent"
+                                                         BorderThickness="0" MinHeight="70" MaxHeight="140"
+                                                         ItemContainerStyle="{StaticResource ProfileItem}"/>
+                                            </Border>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Content="불러오기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnLoadProfile_Click"/>
+                                                <Button Grid.Column="2" Content="삭제"
+                                                        Style="{StaticResource BtnR}"
+                                                        Click="BtnDeleteProfile_Click"/>
+                                                <Button Grid.Column="4" Content="📁" Width="36"
+                                                        Style="{StaticResource BtnD}"
+                                                        ToolTip="프로파일 폴더 열기"
+                                                        Click="BtnOpenProfileDir_Click"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                </StackPanel><!-- /Tab5 -->
+
+                                <!-- ════ TAB 6: CSV 리플레이 ════ -->
+                                <StackPanel x:Name="Tab6" Visibility="Collapsed">
+
+                                    <TextBlock Text="CSV 파일 불러오기" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="외부 CSV 파일 경로" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtCsvFile" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="CSV 파일을 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnBrowseCsv_Click"/>
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="구분자" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbCsvDelim" SelectedIndex="0">
+                                                        <ComboBoxItem Tag=",">, (콤마)</ComboBoxItem>
+                                                        <ComboBoxItem Tag=";">; (세미콜론)</ComboBoxItem>
+                                                        <ComboBoxItem Tag="&#x9;">Tab</ComboBoxItem>
+                                                        <ComboBoxItem Tag="|">| (파이프)</ComboBoxItem>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Content="CSV 로드"
+                                                        Style="{StaticResource BtnG}"
+                                                        VerticalAlignment="Bottom"
+                                                        Click="BtnLoadCsv_Click"/>
+                                            </Grid>
+
+                                            <!-- CSV 미리보기 -->
+                                            <Border x:Name="CsvPreviewPanel" Visibility="Collapsed"
+                                                    Background="#0D1117" CornerRadius="5" Padding="10,8">
+                                                <StackPanel>
+                                                    <TextBlock x:Name="TxtCsvInfo" Text=""
+                                                               Foreground="#3FB950" FontFamily="Consolas"
+                                                               FontSize="11" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="미리보기 (첫 3행)" Style="{StaticResource FL}" Margin="0"/>
+                                                    <TextBox x:Name="TxtCsvPreview"
+                                                             Background="Transparent" BorderThickness="0"
+                                                             Foreground="#8B949E" FontFamily="Consolas"
+                                                             FontSize="10" IsReadOnly="True"
+                                                             TextWrapping="Wrap" MaxHeight="80"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="컬럼 매핑" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="파일명에 사용할 컬럼" Style="{StaticResource FL}"/>
+                                            <ComboBox x:Name="CmbCsvFileNameCol" Margin="0,0,0,8"
+                                                      ToolTip="이 컬럼의 값이 출력 파일명이 됩니다"/>
+
+                                            <TextBlock Text="CELLID 컬럼 (로그용)" Style="{StaticResource FL}"/>
+                                            <ComboBox x:Name="CmbCsvCellIdCol" Margin="0,0,0,8"
+                                                      ToolTip="로그에 표시할 CELLID 컬럼"/>
+
+                                            <TextBlock Text="카운트 컬럼 (로그용)" Style="{StaticResource FL}"/>
+                                            <ComboBox x:Name="CmbCsvCountCol" Margin="0,0,0,8"
+                                                      ToolTip="로그에 표시할 카운트/수량 컬럼"/>
+
+                                            <CheckBox x:Name="ChkCsvUseRowSeq"
+                                                      Content="파일명에 행 번호 추가  (예: CELLID_0000001)"
+                                                      Foreground="#8B949E" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="출력 설정" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="출력 폴더" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="44"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtCsvOutputDir" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="폴더를 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnBrowseCsvOutput_Click"/>
+                                                <Button Grid.Column="4" Content="열기"
+                                                        Style="{StaticResource BtnD}"
+                                                        Click="BtnOpenCsvOutput_Click"/>
+                                            </Grid>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="행당 딜레이 (ms)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtCsvInterval" Style="{StaticResource Txt}" Text="500"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="확장자" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbCsvExt" SelectedIndex="0">
+                                                        <ComboBoxItem>jpg</ComboBoxItem>
+                                                        <ComboBoxItem>png</ComboBoxItem>
+                                                        <ComboBoxItem>bmp</ComboBoxItem>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <CheckBox x:Name="ChkCsvLoop" Content="끝나면 처음부터 반복 (루프)"
+                                                      Foreground="#8B949E" Margin="0,10,0,4"/>
+                                            <CheckBox x:Name="ChkCsvOverwrite" Content="파일 덮어쓰기"
+                                                      IsChecked="True" Foreground="#8B949E"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- CSV 재생 진행 상태 -->
+                                    <Border x:Name="CsvStatusPanel" Visibility="Collapsed"
+                                            Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,6">
+                                                <TextBlock Text="진행" Style="{StaticResource FL}" Margin="0"/>
+                                                <TextBlock x:Name="TxtCsvProgress" Text="0 / 0"
+                                                           Foreground="#58A6FF" HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <ProgressBar x:Name="PrgCsv" Maximum="100" Value="0" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="TxtCsvLastId" Text="—"
+                                                       Foreground="#3FB950" FontFamily="Consolas" FontSize="11"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- CSV 재생 컨트롤 버튼 -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnCsvStart" Grid.Column="0"
+                                                Content="▶  CSV 시작"
+                                                Style="{StaticResource BtnG}" Height="40" FontSize="12"
+                                                Click="BtnCsvStart_Click"/>
+                                        <Button x:Name="BtnCsvPause" Grid.Column="2"
+                                                Content="⏸  정지"
+                                                Style="{StaticResource BtnA}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnCsvPause_Click"/>
+                                        <Button x:Name="BtnCsvStop" Grid.Column="4"
+                                                Content="⏹  종료"
+                                                Style="{StaticResource BtnR}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnCsvStop_Click"/>
+                                    </Grid>
+
+                                </StackPanel><!-- /Tab6 -->
+
+                                <!-- ════ TAB 7: MERGE ════ -->
+                                <StackPanel x:Name="Tab7" Visibility="Collapsed">
+
+                                    <!-- 파이프라인 안내 -->
+                                    <Border Background="#0D2137" CornerRadius="8"
+                                            BorderBrush="#1C3A5E" BorderThickness="1"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Foreground="#58A6FF" FontSize="11"
+                                                       FontWeight="Bold" Margin="0,0,0,4">
+                                                🔀  MERGE 파이프라인
+                                            </TextBlock>
+                                            <TextBlock Foreground="#8B949E" FontSize="11"
+                                                       TextWrapping="Wrap">
+                                                소스 이미지 + CSV(PLC 데이터)를 읽어
+                                                <Run Foreground="#3FB950" FontWeight="Bold">CellID를 파일명</Run>으로 변환하여
+                                                지정한 출력 폴더로 이미지를 뿌립니다.
+                                            </TextBlock>
+                                            <TextBlock Margin="0,6,0,0" FontSize="10"
+                                                       FontFamily="Consolas" Foreground="#444C56">
+                                                [소스이미지] + [CSV 행의 CellID]  →  CellID.jpg  →  [출력폴더]
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 모드 선택 -->
+                                    <Border Background="#161B22" BorderBrush="#30363D"
+                                            BorderThickness="1" CornerRadius="8"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="데이터 소스" Style="{StaticResource FL}" Margin="0,0,0,8"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="ModeRealBorder" Grid.Column="0"
+                                                        Background="#1C2843" BorderBrush="#238BE6"
+                                                        BorderThickness="2" CornerRadius="6"
+                                                        Padding="10,8" Cursor="Hand"
+                                                        MouseLeftButtonDown="ModeBorder_Click">
+                                                    <StackPanel>
+                                                        <TextBlock Text="📊  CSV / PLC 파일"
+                                                                   Foreground="#58A6FF" FontWeight="Bold"
+                                                                   FontSize="12" Margin="0,0,0,3"/>
+                                                        <TextBlock Text="실제 PLC CSV를 읽어서 실행"
+                                                                   Foreground="#8B949E" FontSize="10"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="ModeTestBorder" Grid.Column="2"
+                                                        Background="#21262D" BorderBrush="#30363D"
+                                                        BorderThickness="2" CornerRadius="6"
+                                                        Padding="10,8" Cursor="Hand"
+                                                        MouseLeftButtonDown="ModeBorder_Click">
+                                                    <StackPanel>
+                                                        <TextBlock Text="🧪  로컬 테스트 모드"
+                                                                   Foreground="#8B949E" FontWeight="Bold"
+                                                                   FontSize="12" Margin="0,0,0,3"/>
+                                                        <TextBlock Text="CSV 없이 패턴으로 자동 생성"
+                                                                   Foreground="#525B67" FontSize="10"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- ═ CSV 모드 패널 ═ -->
+                                    <StackPanel x:Name="PanelCsvMode" Visibility="Visible">
+                                    <TextBlock Style="{StaticResource SL}">
+                                        <Run Text="STEP 1"/>
+                                        <Run Text="  소스 이미지" Foreground="#8B949E"/>
+                                    </TextBlock>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="복사할 원본 이미지" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtMrgSrc" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="이미지 파일을 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnMrgSrc_Click"/>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtMrgSrcInfo" Text=""
+                                                       Foreground="#525B67" FontSize="10"
+                                                       FontFamily="Consolas" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- STEP 2: CSV(PLC 데이터) -->
+                                    <TextBlock Style="{StaticResource SL}">
+                                        <Run Text="STEP 2"/>
+                                        <Run Text="  CSV / PLC 데이터" Foreground="#8B949E"/>
+                                    </TextBlock>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="CSV 파일" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="60"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtMrgCsv" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="CSV 파일을 선택하세요..."/>
+                                                <ComboBox x:Name="CmbMrgDelim" Grid.Column="2"
+                                                          ToolTip="구분자">
+                                                    <ComboBoxItem Tag=",">,</ComboBoxItem>
+                                                    <ComboBoxItem Tag=";">;</ComboBoxItem>
+                                                    <ComboBoxItem Tag="&#x9;">TAB</ComboBoxItem>
+                                                    <ComboBoxItem Tag="|">|</ComboBoxItem>
+                                                </ComboBox>
+                                                <Button Grid.Column="4" Content="로드"
+                                                        Style="{StaticResource BtnG}"
+                                                        Click="BtnMrgLoadCsv_Click"/>
+                                            </Grid>
+
+                                            <!-- CSV 상태 -->
+                                            <Border x:Name="MrgCsvStatus" Visibility="Collapsed"
+                                                    Background="#0D1117" CornerRadius="5" Padding="10,7">
+                                                <StackPanel>
+                                                    <TextBlock x:Name="TxtMrgCsvInfo" Text=""
+                                                               Foreground="#3FB950" FontFamily="Consolas"
+                                                               FontSize="11" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="컬럼 목록:" Style="{StaticResource FL}" Margin="0"/>
+                                                    <TextBlock x:Name="TxtMrgColumns" Text=""
+                                                               Foreground="#58A6FF" FontFamily="Consolas"
+                                                               FontSize="11" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- STEP 3: 컬럼 매핑 -->
+                                    <TextBlock Style="{StaticResource SL}">
+                                        <Run Text="STEP 3"/>
+                                        <Run Text="  컬럼 매핑" Foreground="#8B949E"/>
+                                    </TextBlock>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <!-- CellID 컬럼 (필수) -->
+                                            <Border Background="#0D2010" CornerRadius="5"
+                                                    BorderBrush="#1A4020" BorderThickness="1"
+                                                    Padding="10,8" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <TextBlock Margin="0,0,0,4">
+                                                        <Run Text="★ CellID 컬럼" Foreground="#3FB950" FontWeight="Bold" FontSize="11"/>
+                                                        <Run Text="  (파일명으로 사용됨 — 필수)" Foreground="#444C56" FontSize="10"/>
+                                                    </TextBlock>
+                                                    <ComboBox x:Name="CmbMrgCellId"
+                                                              ToolTip="이 컬럼의 값이 출력 파일명(CellID.jpg)이 됩니다"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="시퀀스/순번 컬럼 (선택)" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbMrgSeq"
+                                                              ToolTip="파일명 뒤에 붙을 순번 컬럼"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="하위폴더 컬럼 (선택)" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbMrgSubFolder"
+                                                              ToolTip="이 컬럼 값으로 하위폴더 생성"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- 파일명 옵션 -->
+                                            <TextBlock Text="파일명 형식" Style="{StaticResource FL}"/>
+                                            <Border Background="#0D1117" CornerRadius="5" Padding="10,8">
+                                                <StackPanel>
+                                                    <CheckBox x:Name="ChkMrgSeqSuffix"
+                                                              Content="시퀀스 번호 추가  예) KOR001_0000001.jpg"
+                                                              Foreground="#8B949E" Margin="0,0,0,6"/>
+                                                    <CheckBox x:Name="ChkMrgTimestamp"
+                                                              Content="타임스탬프 추가  예) KOR001_20250315143022.jpg"
+                                                              Foreground="#8B949E" Margin="0,0,0,6"/>
+                                                    <CheckBox x:Name="ChkMrgSubFolders"
+                                                              Content="하위폴더 컬럼으로 자동 분류"
+                                                              Foreground="#8B949E"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- STEP 4: 출력 -->
+                                    <TextBlock Style="{StaticResource SL}">
+                                        <Run Text="STEP 4"/>
+                                        <Run Text="  출력 폴더" Foreground="#8B949E"/>
+                                    </TextBlock>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <TextBlock Text="머지 결과 출력 폴더" Style="{StaticResource FL}"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="44"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtMrgOut" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="폴더를 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}"
+                                                        Click="BtnMrgOut_Click"/>
+                                                <Button Grid.Column="4" Content="열기"
+                                                        Style="{StaticResource BtnD}"
+                                                        Click="BtnMrgOpenOut_Click"/>
+                                            </Grid>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="행당 딜레이 (ms)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtMrgInterval" Style="{StaticResource Txt}" Text="1000"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="확장자" Style="{StaticResource FL}"/>
+                                                    <ComboBox x:Name="CmbMrgExt" SelectedIndex="0">
+                                                        <ComboBoxItem>jpg</ComboBoxItem>
+                                                        <ComboBoxItem>png</ComboBoxItem>
+                                                        <ComboBoxItem>bmp</ComboBoxItem>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                            </Grid>
+                                            <CheckBox x:Name="ChkMrgLoop"     Content="루프 (끝나면 처음부터)" Foreground="#8B949E" Margin="0,8,0,4"/>
+                                            <CheckBox x:Name="ChkMrgOverwrite" Content="파일 덮어쓰기" IsChecked="True" Foreground="#8B949E"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    </StackPanel><!-- /PanelCsvMode -->
+
+                                    <!-- ═ 테스트 모드 패널 ═ -->
+                                    <StackPanel x:Name="PanelTestMode" Visibility="Collapsed">
+
+                                        <TextBlock Text="🧪  테스트 CellID 생성 설정" Style="{StaticResource SL}"/>
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <!-- 프리픽스 + 숫자 -->
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="8"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="CellID 접두사" Style="{StaticResource FL}"/>
+                                                        <TextBox x:Name="TxtTestPrefix" Style="{StaticResource Txt}"
+                                                                 Text="KOR2025" FontFamily="Consolas"
+                                                                 ToolTip="예) KOR2025, LINE01, CAM_A"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2">
+                                                        <TextBlock Text="시작 번호" Style="{StaticResource FL}"/>
+                                                        <TextBox x:Name="TxtTestStart" Style="{StaticResource Txt}"
+                                                                 Text="1" FontFamily="Consolas"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="8"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="생성 개수" Style="{StaticResource FL}"/>
+                                                        <TextBox x:Name="TxtTestCount" Style="{StaticResource Txt}"
+                                                                 Text="100" FontFamily="Consolas"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2">
+                                                        <TextBlock Text="자릿수 패딩" Style="{StaticResource FL}"/>
+                                                        <ComboBox x:Name="CmbTestPad" SelectedIndex="2">
+                                                            <ComboBoxItem Tag="4">0001  (4자리)</ComboBoxItem>
+                                                            <ComboBoxItem Tag="5">00001  (5자리)</ComboBoxItem>
+                                                            <ComboBoxItem Tag="7">0000001  (7자리)</ComboBoxItem>
+                                                            <ComboBoxItem Tag="10">0000000001  (10자리)</ComboBoxItem>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <!-- 미리보기 -->
+                                                <TextBlock Text="파일명 미리보기" Style="{StaticResource FL}"/>
+                                                <Border Background="#0D1117" CornerRadius="5" Padding="10,7">
+                                                    <TextBlock x:Name="TxtTestPreview"
+                                                               Foreground="#3FB950" FontFamily="Consolas"
+                                                               FontSize="11" Text="KOR20250000001.jpg"/>
+                                                </Border>
+                                                <Button Content="미리보기 갱신" Style="{StaticResource BtnSm}"
+                                                        HorizontalAlignment="Right" Margin="0,6,0,0"
+                                                        Click="BtnTestPreview_Click"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <TextBlock Text="출력 설정" Style="{StaticResource SL}"/>
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="소스 이미지" Style="{StaticResource FL}"/>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition Width="56"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="TxtTestSrc" Style="{StaticResource Txt}"
+                                                             IsReadOnly="True" Foreground="#8B949E"
+                                                             Text="이미지 파일을 선택하세요..."/>
+                                                    <Button Grid.Column="2" Content="찾기"
+                                                            Style="{StaticResource BtnB}"
+                                                            Click="BtnTestSrc_Click"/>
+                                                </Grid>
+                                                <TextBlock Text="출력 폴더" Style="{StaticResource FL}"/>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition Width="52"/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition Width="44"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="TxtTestOut" Style="{StaticResource Txt}"
+                                                             IsReadOnly="True" Foreground="#8B949E"
+                                                             Text="폴더를 선택하세요..."/>
+                                                    <Button Grid.Column="2" Content="찾기"
+                                                            Style="{StaticResource BtnB}"
+                                                            Click="BtnTestOut_Click"/>
+                                                    <Button Grid.Column="4" Content="열기"
+                                                            Style="{StaticResource BtnD}"
+                                                            Click="BtnTestOpenOut_Click"/>
+                                                </Grid>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="8"/>
+                                                        <ColumnDefinition Width="90"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="딜레이 (ms/파일)" Style="{StaticResource FL}"/>
+                                                        <TextBox x:Name="TxtTestInterval" Style="{StaticResource Txt}" Text="500"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2">
+                                                        <TextBlock Text="확장자" Style="{StaticResource FL}"/>
+                                                        <ComboBox x:Name="CmbTestExt" SelectedIndex="0">
+                                                            <ComboBoxItem>jpg</ComboBoxItem>
+                                                            <ComboBoxItem>png</ComboBoxItem>
+                                                            <ComboBoxItem>bmp</ComboBoxItem>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <CheckBox x:Name="ChkTestLoop"      Content="루프 반복" Foreground="#8B949E" Margin="0,8,0,4"/>
+                                                <CheckBox x:Name="ChkTestOverwrite" Content="파일 덮어쓰기" IsChecked="True" Foreground="#8B949E"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- 테스트 진행 -->
+                                        <Border x:Name="TestStatusPanel" Visibility="Collapsed"
+                                                Background="#161B22" BorderBrush="#30363D"
+                                                BorderThickness="1" CornerRadius="8"
+                                                Padding="12,10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,6">
+                                                    <TextBlock Text="진행" Style="{StaticResource FL}" Margin="0"/>
+                                                    <TextBlock x:Name="TxtTestProg" Text="0 / 0"
+                                                               Foreground="#58A6FF" HorizontalAlignment="Right"/>
+                                                </Grid>
+                                                <ProgressBar x:Name="PrgTest" Maximum="100" Value="0" Margin="0,0,0,8"/>
+                                                <TextBlock x:Name="TxtTestCellNow"
+                                                           Foreground="#3FB950" FontFamily="Consolas" FontSize="11"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- 테스트 버튼 -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="BtnTestStart" Grid.Column="0"
+                                                    Content="🧪  테스트 시작"
+                                                    Style="{StaticResource BtnG}" Height="40" FontSize="12"
+                                                    Click="BtnTestStart_Click"/>
+                                            <Button x:Name="BtnTestPause" Grid.Column="2"
+                                                    Content="⏸  정지"
+                                                    Style="{StaticResource BtnA}" Height="40" FontSize="12"
+                                                    IsEnabled="False" Click="BtnTestPause_Click"/>
+                                            <Button x:Name="BtnTestStop" Grid.Column="4"
+                                                    Content="⏹  종료"
+                                                    Style="{StaticResource BtnR}" Height="40" FontSize="12"
+                                                    IsEnabled="False" Click="BtnTestStop_Click"/>
+                                        </Grid>
+
+                                    </StackPanel><!-- /PanelTestMode -->
+
+                                    <!-- 진행 상태 (CSV 모드 공통) -->
+                                    <Border x:Name="MrgStatusPanel" Visibility="Collapsed"
+                                            Background="#161B22" BorderBrush="#30363D"
+                                            BorderThickness="1" CornerRadius="8"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,6">
+                                                <TextBlock Text="진행" Style="{StaticResource FL}" Margin="0"/>
+                                                <TextBlock x:Name="TxtMrgProg" Text="0 / 0"
+                                                           Foreground="#58A6FF" HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <ProgressBar x:Name="PrgMrg" Maximum="100" Value="0" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="TxtMrgCellNow"
+                                                       Foreground="#3FB950" FontFamily="Consolas"
+                                                       FontSize="11" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="TxtMrgLastPath"
+                                                       Foreground="#525B67" FontFamily="Consolas"
+                                                       FontSize="10" TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 컨트롤 버튼 -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnMrgStart" Grid.Column="0"
+                                                Content="🔀  MERGE 시작"
+                                                Style="{StaticResource BtnB}" Height="40" FontSize="12"
+                                                Click="BtnMrgStart_Click"/>
+                                        <Button x:Name="BtnMrgPause" Grid.Column="2"
+                                                Content="⏸  정지"
+                                                Style="{StaticResource BtnA}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnMrgPause_Click"/>
+                                        <Button x:Name="BtnMrgStop" Grid.Column="4"
+                                                Content="⏹  종료"
+                                                Style="{StaticResource BtnR}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnMrgStop_Click"/>
+                                    </Grid>
+
+                                </StackPanel><!-- /Tab7 -->
+
+                                <!-- ════ TAB 8: PLC 시뮬레이터 ════ -->
+                                <StackPanel x:Name="Tab8" Visibility="Collapsed">
+
+                                    <Border Background="#0D200D" CornerRadius="8"
+                                            BorderBrush="#1A401A" BorderThickness="1"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Foreground="#3FB950" FontSize="11" FontWeight="Bold" Margin="0,0,0,4">
+                                                🏭  PLC 시뮬레이터  —  TCP 서버 모드
+                                            </TextBlock>
+                                            <TextBlock Foreground="#8B949E" FontSize="11" TextWrapping="Wrap">
+                                                실제 PLC처럼 <Run Foreground="#3FB950" FontWeight="Bold">STX + CSV를 TCP로 전송</Run>합니다.
+                                                외부 시스템이 포트 5000으로 접속하면 자동으로 데이터를 수신합니다.
+                                            </TextBlock>
+                                            <TextBlock Margin="0,6,0,0" FontSize="10" FontFamily="Consolas" Foreground="#444C56">
+                                                STX + YEAR,MONTH,DAY,HOUR,MIN,SEC,CELL_COUNT,ID_0,ID_1,ID_2,ID_3 + ETX
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- CELL COUNT 설정 -->
+                                    <TextBlock Text="CELL COUNT 설정" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="시작 카운트 (10자리)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtPlcStart" Style="{StaticResource Txt}"
+                                                             Text="1000000000" FontFamily="Consolas"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="총 전송 개수 (0=무한)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtPlcCount" Style="{StaticResource Txt}"
+                                                             Text="0" FontFamily="Consolas"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <!-- CELL_ID 분할 미리보기 -->
+                                            <TextBlock Text="CELL_ID 분할 미리보기 (3+3+2+2)" Style="{StaticResource FL}"/>
+                                            <Border Background="#0D1117" CornerRadius="5" Padding="10,7">
+                                                <TextBlock x:Name="TxtPlcPreview"
+                                                           Foreground="#3FB950" FontFamily="Consolas" FontSize="11"
+                                                           Text="1000000000  →  ID_0:100, ID_1:000, ID_2:00, ID_3:00"/>
+                                            </Border>
+                                            <Button Content="미리보기 갱신" Style="{StaticResource BtnSm}"
+                                                    HorizontalAlignment="Right" Margin="0,5,0,0"
+                                                    Click="BtnPlcPreview_Click"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- TCP 설정 -->
+                                    <TextBlock Text="TCP 서버 설정" Style="{StaticResource SL}"/>
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="포트" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtPlcPort" Style="{StaticResource Txt}"
+                                                             Text="5000" FontFamily="Consolas"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="전송 인터벌 (ms)" Style="{StaticResource FL}"/>
+                                                    <TextBox x:Name="TxtPlcInterval" Style="{StaticResource Txt}"
+                                                             Text="2000" FontFamily="Consolas"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <CheckBox x:Name="ChkPlcWriteCsv" Content="CSV 파일 동시 기록"
+                                                      IsChecked="True" Foreground="#8B949E" Margin="0,0,0,8"/>
+                                            <TextBlock Text="CSV 출력 폴더" Style="{StaticResource FL}"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="44"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtPlcOut" Style="{StaticResource Txt}"
+                                                         IsReadOnly="True" Foreground="#8B949E"
+                                                         Text="폴더를 선택하세요..."/>
+                                                <Button Grid.Column="2" Content="찾기"
+                                                        Style="{StaticResource BtnB}" Click="BtnPlcOut_Click"/>
+                                                <Button Grid.Column="4" Content="열기"
+                                                        Style="{StaticResource BtnD}" Click="BtnPlcOpenOut_Click"/>
+                                            </Grid>
+                                            <CheckBox x:Name="ChkPlcLoop" Content="루프 반복"
+                                                      Foreground="#8B949E" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 실시간 상태 -->
+                                    <Border x:Name="PlcStatusPanel" Visibility="Collapsed"
+                                            Background="#161B22" BorderBrush="#30363D"
+                                            BorderThickness="1" CornerRadius="8"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,5">
+                                                <TextBlock x:Name="TxtPlcStatCount" Text="대기 중..."
+                                                           Foreground="#3FB950" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtPlcConnected" Text="접속: 0"
+                                                           Foreground="#58A6FF" HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtPlcStatLast" Text=""
+                                                       Foreground="#8B949E" FontFamily="Consolas" FontSize="10"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 컨트롤 -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnPlcStart" Grid.Column="0" Content="🏭  PLC 시작"
+                                                Style="{StaticResource BtnG}" Height="40" FontSize="12"
+                                                Click="BtnPlcStart_Click"/>
+                                        <Button x:Name="BtnPlcPause" Grid.Column="2" Content="⏸  정지"
+                                                Style="{StaticResource BtnA}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnPlcPause_Click"/>
+                                        <Button x:Name="BtnPlcStop" Grid.Column="4" Content="⏹  종료"
+                                                Style="{StaticResource BtnR}" Height="40" FontSize="12"
+                                                IsEnabled="False" Click="BtnPlcStop_Click"/>
+                                    </Grid>
+
+                                </StackPanel><!-- /Tab8 -->
+
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ── CONTROL BAR (항상 보임) ──────────────────────── -->
+                <Border Grid.Row="1" Background="#161B22"
+                        BorderBrush="#30363D" BorderThickness="0,1,0,0" Padding="12,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnStart" Grid.Column="0" Content="▶  시작"
+                                Style="{StaticResource BtnG}" Height="40" FontSize="13"
+                                Click="BtnStart_Click"/>
+                        <Button x:Name="BtnPause" Grid.Column="2" Content="⏸  정지"
+                                Style="{StaticResource BtnA}" Height="40" FontSize="13"
+                                IsEnabled="False" Click="BtnPause_Click"/>
+                        <Button x:Name="BtnStop"  Grid.Column="4" Content="⏹  종료"
+                                Style="{StaticResource BtnR}" Height="40" FontSize="13"
+                                IsEnabled="False" Click="BtnStop_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- GridSplitter -->
+            <GridSplitter Grid.Column="2" Width="5" HorizontalAlignment="Stretch"
+                          Background="#21262D" Cursor="SizeWE"/>
+
+            <!-- ── RIGHT PANEL ────────────────────────────────────────── -->
+            <Grid Grid.Column="3" Background="#0D1117">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="100"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- ─ Stats Cards ─ -->
+                <StackPanel Grid.Row="0" Margin="12,12,12,0">
+
+                    <!-- Progress (finite mode) -->
+                    <Border x:Name="PrgPanel" Visibility="Collapsed"
+                            Background="#161B22" BorderBrush="#30363D" BorderThickness="1"
+                            CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="진행률" Style="{StaticResource FL}" Margin="0"/>
+                                <TextBlock x:Name="TxtProg" Text="0 / 0"
+                                           Foreground="#8B949E" FontSize="12" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <ProgressBar x:Name="PrgBar" Maximum="100" Value="0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Rows="1" Columns="4" Margin="0,0,0,8">
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <TextBlock Text="총 생성" Style="{StaticResource FL}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="St0" Text="0" FontSize="28" FontWeight="Bold" Foreground="#58A6FF"/>
+                                <TextBlock Text="파일" Foreground="#525B67" FontSize="10" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <TextBlock Text="현재 속도" Style="{StaticResource FL}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="St1" Text="0.0" FontSize="28" FontWeight="Bold" Foreground="#3FB950"/>
+                                <TextBlock x:Name="St1Peak" Text="최고: 0.0" Foreground="#525B67" FontSize="10" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <TextBlock Text="경과 시간" Style="{StaticResource FL}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="St2" Text="00:00:00" FontSize="24" FontWeight="Bold"
+                                           Foreground="#D29922" FontFamily="Consolas"/>
+                                <TextBlock Text="hh:mm:ss" Foreground="#525B67" FontSize="10" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <TextBlock Text="폴더 크기" Style="{StaticResource FL}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="St3" Text="0 B" FontSize="24" FontWeight="Bold" Foreground="#C084FC"/>
+                                <TextBlock x:Name="St3Disk" Text="디스크: —" Foreground="#525B67" FontSize="10" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+
+                <!-- ─ Speed Chart ─ -->
+                <Border Grid.Row="1" Margin="12,0,12,8"
+                        Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Canvas x:Name="SpeedChart" ClipToBounds="True" Margin="1"/>
+                        <TextBlock Text="생성 속도  (f/s)" Foreground="#525B67"
+                                   FontSize="9" FontFamily="Consolas"
+                                   Margin="8,4,0,0" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="ChartMaxLbl" Text="" Foreground="#444C56"
+                                   FontSize="9" FontFamily="Consolas"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Margin="0,4,8,0"/>
+                        <TextBlock x:Name="ChartCamLbl" Text="" Foreground="#525B67"
+                                   FontSize="9" FontFamily="Consolas"
+                                   HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                   Margin="8,0,0,4"/>
+                    </Grid>
+                </Border>
+
+                <!-- ─ Log Panel ─ -->
+                <Border Grid.Row="2" Margin="12,0,12,12"
+                        Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="44"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" BorderBrush="#30363D" BorderThickness="0,0,0,1" Padding="14,0">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="📋" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="활동 로그" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="#E6EDF3" VerticalAlignment="Center"/>
+                                    <Border Background="#21262D" CornerRadius="10" Padding="8,2" Margin="8,0,0,0">
+                                        <TextBlock x:Name="LogBadge" Text="0" Foreground="#8B949E" FontSize="11"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkAutoScroll" Content="자동 스크롤"
+                                              IsChecked="True" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbFilter" Width="72" Height="26" FontSize="11"
+                                              Margin="0,0,6,0" SelectedIndex="0"
+                                              SelectionChanged="CmbFilter_Changed">
+                                        <ComboBoxItem>전체</ComboBoxItem>
+                                        <ComboBoxItem>성공</ComboBoxItem>
+                                        <ComboBoxItem>경고</ComboBoxItem>
+                                        <ComboBoxItem>오류</ComboBoxItem>
+                                    </ComboBox>
+                                    <Button Content="내보내기" Style="{StaticResource BtnSm}"
+                                            Margin="0,0,6,0" Click="BtnExportLog_Click"/>
+                                    <Button Content="지우기" Style="{StaticResource BtnSm}"
+                                            Click="BtnClearLog_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <ListBox x:Name="LogList" Grid.Row="1" Background="#0D1117"
+                                 BorderThickness="0" Padding="0,4"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ItemContainerStyle="{StaticResource LogItem}"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ══ STATUS BAR ════════════════════════════════════════════════ -->
+        <Border Grid.Row="2" Background="#161B22"
+                BorderBrush="#30363D" BorderThickness="0,1,0,0" Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="#DA3633" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="StateName" Text="중지됨" Foreground="#8B949E" FontSize="11"/>
+                </StackPanel>
+                <TextBlock x:Name="StatusInfo" Grid.Column="1" Foreground="#525B67"
+                           FontSize="11" FontFamily="Consolas"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Image Simulator AJH  v2.0"
+                           Foreground="#444C56" FontSize="11" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

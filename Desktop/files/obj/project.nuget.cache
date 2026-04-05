@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dgSpecHash": "wNWIv+e7dcs=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Lenovo\\Desktop\\files\\ImageSimulator.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Lenovo\\.nuget\\packages\\sixlabors.imagesharp\\3.1.7\\sixlabors.imagesharp.3.1.7.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "message": "'SixLabors.ImageSharp' 3.1.7 패키지에 알려진 보통 심각도 취약성인 https://github.com/advisories/GHSA-rxmq-m78w-7wmc이(가) 있습니다.",
+      "projectPath": "C:\\Users\\Lenovo\\Desktop\\files\\ImageSimulator.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\Lenovo\\Desktop\\files\\ImageSimulator.csproj",
+      "libraryId": "SixLabors.ImageSharp",
+      "targetGraphs": [
+        "net8.0-windows"
+      ]
+    }
+  ]
+}
